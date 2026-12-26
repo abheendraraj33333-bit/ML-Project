@@ -1,0 +1,249 @@
+# CodeExplain AI
+
+An open-source AI-powered code understanding platform. Explain code, find potential bugs, improve code, analyze Big-O complexity, and generate documentation with a locally running Ollama model.
+
+![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/Backend-FastAPI-009688?logo=fastapi&logoColor=white)
+![Ollama](https://img.shields.io/badge/AI-Ollama-black)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+## Features
+
+- **Explain code:** Beginner-friendly explanations and execution flow.
+- **Find bugs:** Review for likely syntax, runtime, and logic issues.
+- **Optimize code:** Suggestions for readability and performance, with a revised example.
+- **Complexity analysis:** Big-O time and auxiliary space discussion.
+- **Generate documentation:** Explain functions, classes, parameters, and return values.
+- **Local AI inference:** Uses Ollama, so no paid cloud AI API key is required.
+- **Modern responsive UI:** Dark developer dashboard with a code input and analysis panel.
+- **Multiple languages:** Includes language choices such as Python, JavaScript, Java, C++, SQL, and more.
+
+## Tech stack
+
+- Python, FastAPI, Uvicorn
+- HTML, CSS, JavaScript
+- Ollama local model runtime
+- HTTPX for backend-to-Ollama requests
+
+## Requirements
+
+- Python 3.10 or newer
+- [Ollama](https://ollama.com/download)
+- An Ollama model (default: `qwen2.5:3b`)
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/YOUR-USERNAME/CodeExplain-AI.git
+cd CodeExplain-AI
+```
+
+Replace `YOUR-USERNAME` with your GitHub username.
+
+### 2. Create and activate a virtual environment
+
+**Windows PowerShell:**
+
+```powershell
+py -3.11 -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks activation, use Command Prompt:
+
+```cmd
+.venv\Scripts\activate.bat
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install Python dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Install and start Ollama
+
+Download Ollama from [ollama.com/download](https://ollama.com/download).
+
+Pull the default model:
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+Make sure Ollama is running. On Windows and macOS, the Ollama application normally runs in the background. On Linux, you can start it with:
+
+```bash
+ollama serve
+```
+
+If you see an error saying port `11434` is already in use, Ollama is probably already running. You do not need to start a second server.
+
+### 5. Configure the model (optional)
+
+The application defaults to `qwen2.5:3b`. To use another installed Ollama model, set environment variables before starting the server.
+
+**PowerShell:**
+
+```powershell
+$env:OLLAMA_MODEL="qwen2.5:3b"
+$env:OLLAMA_URL="http://localhost:11434"
+```
+
+**Command Prompt:**
+
+```cmd
+set OLLAMA_MODEL=qwen2.5:3b
+set OLLAMA_URL=http://localhost:11434
+```
+
+You can copy `.env.example` to `.env` as a reference, but the application currently reads configuration from environment variables; it does not automatically load `.env`.
+
+### 6. Run the application
+
+From the project root:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+Open:
+
+**http://127.0.0.1:8000**
+
+API documentation is available at:
+
+**http://127.0.0.1:8000/docs**
+
+## How to use
+
+1. Open CodeExplain AI in your browser.
+2. Paste code into the editor or click **Load sample**.
+3. Choose the programming language, or leave it on Auto Detect.
+4. Select Explain, Debug, Optimize, Complexity, or Document.
+5. Click **Analyze code**.
+6. Read the response and use **Copy result** to copy it.
+
+## API
+
+### `GET /api/health`
+
+Checks whether Ollama is reachable and whether the configured model is installed.
+
+### `POST /api/analyze`
+
+Example request:
+
+```json
+{
+  "code": "def add(a, b):\n    return a + b",
+  "language": "Python",
+  "task": "explain"
+}
+```
+
+Supported task values:
+
+- `explain`
+- `debug`
+- `optimize`
+- `complexity`
+- `document`
+
+## Project structure
+
+```text
+CodeExplain-AI/
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   └── static/
+│       ├── index.html
+│       ├── style.css
+│       └── script.js
+├── .env.example
+├── .gitignore
+├── LICENSE
+├── README.md
+└── requirements.txt
+```
+
+## Troubleshooting
+
+**Ollama unavailable**
+
+- Confirm the Ollama application is running.
+- Open `http://localhost:11434` or run `ollama list` in a terminal.
+- Confirm `OLLAMA_URL` points to the Ollama server.
+
+**Model not found**
+
+Run:
+
+```bash
+ollama pull qwen2.5:3b
+ollama list
+```
+
+Make sure `OLLAMA_MODEL` exactly matches an installed model name.
+
+**Analysis takes too long**
+
+- Try a smaller code snippet.
+- Use a smaller model that fits your computer.
+- Increase `OLLAMA_TIMEOUT` if needed.
+
+**Port 8000 is busy**
+
+Run the app on another port:
+
+```bash
+uvicorn app.main:app --reload --port 8001
+```
+
+Then open `http://127.0.0.1:8001`.
+
+## Privacy and limitations
+
+CodeExplain AI sends submitted code to the Ollama server configured by the person running the application. With Ollama running locally, inference can stay on your machine. If you configure a remote Ollama server, your code is sent to that server.
+
+AI-generated explanations and suggestions can be incorrect. Review and test all generated code before using it in production. The application does not execute submitted code.
+
+## Contributing
+
+Contributions, bug reports, feature requests, and documentation improvements are welcome.
+
+1. Fork the repository.
+2. Create a branch: `git checkout -b feature/your-feature`.
+3. Commit your changes.
+4. Push your branch and open a Pull Request.
+
+Please include clear reproduction steps for bug reports.
+
+## Roadmap
+
+- [ ] Syntax highlighting and richer editor experience
+- [ ] Downloadable analysis reports
+- [ ] Analysis history
+- [ ] Unit-test generation
+- [ ] More language-specific analysis
+- [ ] Docker deployment
+- [ ] Automated tests and CI workflow
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
+
+---
+
+Built for developers who want to understand code, not just write it.
