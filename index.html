@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Understand, debug, optimize, and document code with a local AI assistant.">
+  <title>CodeExplain AI — Understand your code</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/">
+        <span class="brand-mark">&lt;/&gt;</span>
+        <span>CodeExplain<span class="brand-ai"> AI</span></span>
+      </a>
+
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" id="newAnalysisBtn">
+        <span class="nav-icon">＋</span> New analysis
+      </button>
+      <div class="side-label tools-label">ANALYSIS TOOLS</div>
+      <button class="nav-item task-nav active" data-task="explain"><span class="nav-icon">✳</span> Explain code</button>
+      <button class="nav-item task-nav" data-task="debug"><span class="nav-icon">⌕</span> Find bugs</button>
+      <button class="nav-item task-nav" data-task="optimize"><span class="nav-icon">↗</span> Optimize code</button>
+      <button class="nav-item task-nav" data-task="complexity"><span class="nav-icon">◷</span> Complexity</button>
+      <button class="nav-item task-nav" data-task="document"><span class="nav-icon">▤</span> Documentation</button>
+
+      <div class="sidebar-bottom">
+        <div class="local-card">
+          <span class="local-dot" id="statusDot"></span>
+          <div>
+            <strong id="connectionText">Checking local AI…</strong>
+            <small id="modelText">Ollama connection</small>
+          </div>
+        </div>
+        <a class="github-link" href="https://github.com/" target="_blank" rel="noreferrer">GitHub repository <span>↗</span></a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <strong id="breadcrumbTask">Explain code</strong></div>
+        <div class="topbar-right"><span class="privacy-pill"><span></span> Runs locally</span><span class="avatar">CE</span></div>
+      </header>
+
+      <section class="welcome">
+        <div class="eyebrow"><span class="sparkle">✦</span> YOUR AI PROGRAMMING COMPANION</div>
+        <h1>Understand your code.<br><span>Build with confidence.</span></h1>
+        <p class="welcome-copy">Your personal code assistant for explanations, debugging, optimization, and more. Powered by a local AI model.</p>
+      </section>
+
+      <section class="workspace">
+        <div class="panel editor-panel">
+          <div class="panel-heading">
+            <div><span class="panel-title">Code editor</span><span class="panel-subtitle">Paste your source code below</span></div>
+            <span class="step-tag">01 <span>INPUT</span></span>
+          </div>
+          <div class="editor-toolbar">
+            <label class="select-wrap">
+              <span class="sr-only">Programming language</span>
+              <select id="languageSelect">
+                <option>Auto Detect</option><option>Python</option><option>JavaScript</option>
+                <option>TypeScript</option><option>Java</option><option>C</option><option>C++</option>
+                <option>C#</option><option>Go</option><option>Rust</option><option>PHP</option>
+                <option>Ruby</option><option>SQL</option><option>HTML</option><option>CSS</option>
+              </select>
+            </label>
+            <button class="subtle-btn" id="sampleBtn">Load sample</button>
+            <button class="subtle-btn" id="clearBtn">Clear</button>
+          </div>
+          <div class="code-area">
+            <div class="line-gutter" id="lineGutter">1</div>
+            <textarea id="codeInput" spellcheck="false" autocapitalize="off" autocomplete="off"
+              placeholder="# Paste your code here…&#10;&#10;def greet(name):&#10;    return f'Hello, {name}!'"
+              aria-label="Code input"></textarea>
+          </div>
+          <div class="editor-footer"><span id="lineCount">1 line</span><span id="charCount">0 characters</span></div>
+          <div class="task-picker">
+            <span class="task-picker-label">CHOOSE AN ACTION</span>
+            <div class="task-chips">
+              <button class="task-chip selected" data-task="explain">✳ Explain</button>
+              <button class="task-chip" data-task="debug">⌕ Debug</button>
+              <button class="task-chip" data-task="optimize">↗ Optimize</button>
+              <button class="task-chip" data-task="complexity">◷ Complexity</button>
+              <button class="task-chip" data-task="document">▤ Document</button>
+            </div>
+          </div>
+          <button class="analyze-btn" id="analyzeBtn"><span>✦</span> Analyze code <span class="button-arrow">→</span></button>
+          <p class="keyboard-hint">Your code is sent to your local Ollama model, not a cloud AI API.</p>
+        </div>
+
+        <div class="panel result-panel">
+          <div class="panel-heading result-heading">
+            <div><span class="panel-title">AI analysis</span><span class="panel-subtitle">Your results will appear here</span></div>
+            <span class="step-tag">02 <span>OUTPUT</span></span>
+          </div>
+          <div class="result-content" id="resultContent">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon"><span>✧</span></div>
+              <h2>Ready when you are</h2>
+              <p>Paste your code, choose an action, and let your local AI model help you understand it.</p>
+              <div class="empty-tip"><span>↳</span> Start with <strong>Explain code</strong> to get a clear walkthrough.</div>
+            </div>
+            <div class="loading-state hidden" id="loadingState">
+              <div class="loader-orb"><span></span></div>
+              <h2>Thinking through your code</h2>
+              <p>Your local model is preparing an analysis…</p>
+              <div class="loading-bar"><span></span></div>
+            </div>
+            <div class="answer hidden" id="answer"></div>
+          </div>
+          <div class="result-footer">
+            <span id="resultMeta">AI-generated results may need verification.</span>
+            <button class="copy-btn" id="copyBtn" disabled>▢ Copy result</button>
+          </div>
+        </div>
+      </section>
+      <footer class="page-footer"><span>CODEEXPLAIN AI</span><span>Open source · Built for developers</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/static/script.js"></script>
+</body>
+</html>
